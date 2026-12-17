@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DOoge0pZQlJFyD8Dbv4hGpb2qJPv5o2mv7F2vDjJebc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hfkq1jB5JywrdXRRgeiqM8HvNO6z7SmY5/Pgba5iUxI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -639,6 +639,10 @@ a.dm:hover, button.dm:hover { background: var(--wash); } .dm.on { background: #E
    names them from 520px), with room beside it for the names */
 .dr-ter { position: relative; isolation: isolate; width: max(min(660px, 100% - 260px), min(100%, 420px)); }
 .dr-ter::after { content: ""; position: absolute; z-index: -1; left: 7%; right: 7%; bottom: -3%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(74,60,38,.16), rgba(74,60,38,0)); pointer-events: none; }
+/* its shadow grows with the rounds as they grow in (--tr-grow, set by the terrace while it grows: opts.grow) */
+.dr-ter::after { transform: scale(var(--tr-grow, 1)); opacity: var(--tr-grow, 1); }
+/* while it grows its pins are not yet there to be pointed at (they are faint, or nothing, until the last fifth) */
+.tr-growing .tr-pin { pointer-events: none; }
 /* its names stand on the paper outside the plate, as the page's labels do */
 .drawsec .tr-rest { fill: var(--dim); stroke: none; font: 600 10px var(--label); letter-spacing: .12em; text-transform: uppercase; }
 /* a phone names a lifted system in a band under the plate (the terrace adds .tr-band) */
@@ -874,16 +878,9 @@ a.dm:hover, button.dm:hover { background: var(--wash); } .dm.on { background: #E
 @media (max-width: 860px) { .spec-art { margin: -20px -20px 0; height: 112px; padding: 12px 20px; } .pane-ab { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } .pane-art { width: 104px; height: 104px; padding: 10px; } }
 
 /* The centrifuge at the foot of hematocrit's and hemoglobin's panes (Dec 17, in place of a scene in 3-D): the machine in
-   isometric view on bone, as the other drawings sit; its rotor a square turned in its own plane, flattened to the recess
-   (centHTML() in page.js) */
+   isometric view on bone, as the other drawings sit; its rotor turns in its loop (centHTML() in page.js, .loop above) */
 .pane-cent { display: flex; justify-content: center; padding: 18px 14px 14px; border-radius: 8px; background: var(--bone); }
-.cent { position: relative; display: block; width: min(168px, 46%); }
-.cent > img { display: block; width: 100%; height: 100%; }
-.cent-w { position: absolute; aspect-ratio: 1; transform: scaleY(var(--q)); }
-.cent-r { display: block; width: 100%; height: 100%; animation: cent-turn 6s linear infinite; }
-@keyframes cent-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .cent-r { animation: none; } }
-@media print { .cent-r { animation: none; } }
+.cent { position: relative; width: min(176px, 48%); }
 
 /* the shut strip where its systems do not fit one row (stripWrap() in page.js): from the left, with an even gap */
 .strip.wrap:not(.open) .strip-g { justify-content: flex-start; gap: 12px 18px; }
@@ -2999,7 +2996,7 @@ function renderTerrace(el, opts) {
   const svg = el.querySelector('svg'), tip = el.querySelector('.tr-tip'), live = el.querySelector(`#${uid}-live`);
 
   /* ---------- geometry ---------- */
-  let roomL = 0, roomR = 0, band = 0, W = 0, S = 0, wide = true, cx = 0, DR = 6, Ri = 0, Rf = 0, cyI = 0, cyF = 0, STEP = 0, BASE = 0, PIN = 0;
+  let tipBox = null, roomL = 0, roomR = 0, band = 0, W = 0, S = 0, wide = true, cx = 0, DR = 6, Ri = 0, Rf = 0, cyI = 0, cyF = 0, STEP = 0, BASE = 0, PIN = 0;
   let FR = [], keyAng = 24, gapDeg = 1.5, slot = 0, riserFs = 10;
   let t = (RM || opts.tiltIn === false) ? 1 : 0, u = EXAMS - 1;
   let hot = -1, act = -1, hlSys = null, hlState = null, heads = [], tween = 0, played = t === 1;
@@ -3072,7 +3069,7 @@ function renderTerrace(el, opts) {
       if (d.frames && d.frames[d.frames.length - 1]) d.frames[d.frames.length - 1] = d.now;
     });
     svg.setAttribute('viewBox', `0 0 ${W} ${S}`);
-    svg.setAttribute('width', W); svg.setAttribute('height', S);
+    svg.setAttribute('width', W); svg.setAttribute('height', S); tipBox = null;
   }
 
   /* where a marker is at frame u: walking between measured exams, holding its
@@ -3126,7 +3123,7 @@ function renderTerrace(el, opts) {
   };
   const Po = (C, r, a, z, o) => { const q = P(C, r, a, z); return [q[0] + o[0], q[1] + o[1]]; };
   const steps = (a0, a1, by) => { const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / by)), out = []; for (let j = 0; j <= n; j++) out.push(a0 + (a1 - a0) * j / n); return out; };
-  const arcPts = (C, r, a0, a1, z, o) => steps(a0, a1, 2.4).map(a => Po(C, r, a, z, o));
+  const arcPts = (C, r, a0, a1, z, o) => steps(a0, a1, opts.arcStep || 2.4).map(a => Po(C, r, a, z, o));
   const facing = (C, a) => Math.cos(rad(a + C.rot)) < 0;
   const pathOf = pts => `M${pts.map(q => `${f1(q[0])} ${f1(q[1])}`).join('L')}Z`;
   const lineOf = pts => `M${pts.map(q => `${f1(q[0])} ${f1(q[1])}`).join('L')}`;
@@ -3186,7 +3183,7 @@ function renderTerrace(el, opts) {
   /* the plate is drawn by its size, tilt and slice offsets. A lifted slice also names its counts, which a walk changes: they
      are rewritten in place (fastLabs), so a walk with a slice lifted (the pointer resting on the terrace) still moves only
      its pins; before, it drew the whole picture every frame */
-  const fastKeyOf = (C, SEC) => [W, S, wide, C.k, C.rot, C.q, C.R, C.cy, SEC.map(x => x.o.join()).join(';'), opts.plateKey ? opts.plateKey() : ''].join('|');
+  const fastKeyOf = (C, SEC) => [W, S, wide, FR.join(), C.k, C.rot, C.q, C.R, C.cy, SEC.map(x => x.o.join()).join(';'), opts.plateKey ? opts.plateKey() : ''].join('|');
   function fastLabs(SEC) {
     const labs = svg.querySelectorAll('.tr-lab'); let n = 0;
     SEC.forEach(x => {
@@ -3236,10 +3233,16 @@ function renderTerrace(el, opts) {
   }
 
   /* the plate's faces as the page fills them (opts.faceFill), else the paper colours */
-  const FF = (kind, st, o, C) => opts.faceFill ? opts.faceFill(kind, st, o || [0, 0, 0], C ? { cx, cy: C.cy, R: C.R, q: C.q, k: C.k, rot: C.rot, STEP, BASE, FR, Z, Ri, Qf: Q, wide } : null) : null;
+  const FF = (kind, st, o, C) => opts.faceFill ? opts.faceFill(kind, st, o || [0, 0, 0], C ? { cx, cy: C.cy, R: C.R, q: C.q, k: C.k, rot: C.rot, STEP, BASE, FR: FRfull || FR, FRg: FR, Z, Ri, Qf: Q, wide } : null) : null;
   const PAL0 = Object.assign({}, PAL);
+  /* the rounds as they grow (opts.grow): each boundary eases out after the one inside it, none past the next */
+  let growing = false, growPin = 1, FRfull = null;
+  const growFR = (F0, g) => { let prev = 0; return F0.map((r, k) => { if (!k) return 0; const e = 1 - Math.pow(1 - clamp((g - (k - 1) * .11) / .5, 0, 1), 3); prev = Math.max(prev, r * e); return prev; }); };
   function render() {
     if (!W) return;
+    if (opts.grow && !growing && t < 1) { const F0 = FR; growing = true; FRfull = F0; FR = growFR(F0, Math.sqrt(t)); growPin = clamp((t - .8) / .2, 0, 1);
+      el.classList.add('tr-growing'); el.style.setProperty('--tr-grow', f1(FR[FR.length - 1])); try { render(); } finally { FR = F0; FRfull = null; growing = false; growPin = 1; } return; }
+    if (!growing && el.classList.contains('tr-growing')) { el.classList.remove('tr-growing'); el.style.removeProperty('--tr-grow'); }
     const C = cam(), out = [];
     if (opts.faceFill) Object.assign(PAL, PAL0, FF('pal', null, null, C) || {});
     const isoOn = C.k > .02;
@@ -3247,9 +3250,10 @@ function renderTerrace(el, opts) {
     /* plinth: a cut of soil under the plate, hatched like the engravings */
     if (isoOn) {
       const fb = FF('base', null, null, C); if (fb) out.push(FF('shadow', null, null, C) || '');
-      out.push(wall(C, 1.035, -BASE, 0, fb || PAL.base, PAL.edge));
-      if (!fb) out.push(hatch(C, 1.035, -BASE, 0, wide ? 4 : 3.4, PAL.hatch));
-      out.push(ell(C, 1.035, 0, FF('lip', null, null, C) || PAL.lip, PAL.edge, .7));
+      const rB = 1.035 * FR[FR.length - 1]; if (rB > .01) {
+      out.push(wall(C, rB, -BASE, 0, fb || PAL.base, PAL.edge));
+      if (!fb) out.push(hatch(C, rB, -BASE, 0, wide ? 4 : 3.4, PAL.hatch));
+      out.push(ell(C, rB, 0, FF('lip', null, null, C) || PAL.lip, PAL.edge, .7)); }
     }
     const SEC = sectors();
     SEC.forEach(x => { x.o = offOf(C, x); });
@@ -3298,7 +3302,7 @@ function renderTerrace(el, opts) {
       const cnt = DOTS.reduce((c, d) => { const v = opts.lit ? opts.lit(at(d, u).st, d.m, u) : at(d, u).st === 'optimal'; if (v != null) { c[1]++; if (v) c[0]++; } return c; }, [0, 0]), lit = cnt[0];
       const ry = FR[1] * C.R * C.q, yc = C.cy - zc * C.k;
       const nFs = clamp(ry * (wide ? .7 : .62), 15, 46), denFs = nFs * .36, subFs = clamp(nFs * .26, 8, 10.5);
-      out.push(`<g class="tr-core" aria-hidden="true"><text class="tr-serif" x="${f1(cx)}" y="${f1(yc + nFs * .2)}" text-anchor="middle" font-size="${f1(nFs)}" fill="#1A500F" letter-spacing="-.02em">${lit}<tspan font-size="${f1(denFs)}" fill="#2C4E25" dx="${f1(denFs * .22)}">of ${cnt[1]}</tspan></text>`
+      out.push(`<g class="tr-core" aria-hidden="true"${growPin < 1 ? ` opacity="${f1(growPin)}"` : ''}><text class="tr-serif" x="${f1(cx)}" y="${f1(yc + nFs * .2)}" text-anchor="middle" font-size="${f1(nFs)}" fill="#1A500F" letter-spacing="-.02em">${lit}<tspan font-size="${f1(denFs)}" fill="#2C4E25" dx="${f1(denFs * .22)}">of ${cnt[1]}</tspan></text>`
         + [].concat(opts.litWord || 'AT TARGET').map((w, i) => `<text x="${f1(cx)}" y="${f1(yc + nFs * .2 + subFs * (1.75 + i * 1.3))}" text-anchor="middle" font-size="${f1(subFs)}" font-weight="600" letter-spacing=".12em" fill="#2C4E25">${H(w)}</text>`).join('') + '</g>');
     };
     /* a whole picture: remember what it was drawn by, and its heart, for the frames after it that only move pins */
@@ -3445,7 +3449,7 @@ function renderTerrace(el, opts) {
     const h = PIN * C.k * (st === 'out_of_range' ? 1.15 : 1);
     const hx = it.x, hy = it.y - h;
     heads[it.i] = { x: hx, y: hy, r };
-    let g = `<g class="tr-pin s-${st}${opts.pinClass ? ' ' + opts.pinClass(m, u) : ''}" data-i="${it.i}" transform="translate(${f1(it.x)} ${f1(it.y)})">`;
+    let g = `<g class="tr-pin s-${st}${opts.pinClass ? ' ' + opts.pinClass(m, u) : ''}" data-i="${it.i}"${growPin < 1 ? ` opacity="${f1(growPin)}"` : ''} transform="translate(${f1(it.x)} ${f1(it.y)})">`;
     if (h > 1.5) g += `<ellipse cx="0" cy="0" rx="${f1(r * .7)}" ry="${f1(r * .7 * C.q)}" fill="#252525" opacity="${f1(.18 * C.k)}"/>`
       + `<line x1="0" y1="0" x2="0" y2="${f1(-h + r * .7)}" stroke="#4A4842" stroke-width="1.1" stroke-linecap="round"/>`;
     if (m.once) g += `<circle cx="0" cy="${f1(-h)}" r="${f1(r + 3.6)}" fill="none" stroke="${DOT[st]}" stroke-opacity=".75" stroke-width="1" stroke-dasharray="2 2.2"/>`;
@@ -3486,12 +3490,14 @@ function renderTerrace(el, opts) {
         + (opts.onOpen ? `<p class="g">See its history →</p>` : '');
       live.textContent = `${m.name}, ${now ? `${m.valueText}${m.unit ? ' ' + m.unit : ''}, ` : ''}${WORD[cur.st].toLowerCase()}, ${sys}`;
     }
-    const sr = svg.getBoundingClientRect(), er = el.getBoundingClientRect(), k = sr.width / W;
-    const halfTip = tip.offsetWidth / 2;
-    tip.style.left = `${f1(clamp(sr.left - er.left + hd.x * k, halfTip + 8, el.clientWidth - halfTip - 8))}px`;
-    tip.style.top = `${f1(sr.top - er.top + (hd.y - hd.r) * k)}px`;
+    if (!tipBox || tipBox.W !== W || tipBox.S !== S) { const sr = svg.getBoundingClientRect(), er = el.getBoundingClientRect(); tipBox = { W, S, dx: sr.left - er.left, dy: sr.top - er.top, k: sr.width / W, cw: el.clientWidth, half: 0, for: -2 }; }
+    if (tipBox.for !== tipFor) { tipBox.for = tipFor; tipBox.half = tip.offsetWidth / 2; }   /* the tip's width, once for what it says */
+    const k = tipBox.k, halfTip = tipBox.half;
+    tip.style.left = `${f1(clamp(tipBox.dx + hd.x * k, halfTip + 8, tipBox.cw - halfTip - 8))}px`;
+    tip.style.top = `${f1(tipBox.dy + (hd.y - hd.r) * k)}px`;
     tip.classList.add('on');
   }
+  addEventListener('resize', () => { tipBox = null; });
   const hideTip = () => { tip.classList.remove('on'); tipFor = -1; };
 
   /* ---------- input ---------- */
@@ -3691,7 +3697,7 @@ const landBox = (k, cls, sizes) => ART.land ? `<div class="land ${cls}" aria-hid
    is fetched only when it comes into view and plays only while it is seen and nothing covers it (loops(), in the page's own
    scope). */
 const LOOPS = Object.fromEntries(('testis hct man man-ghost hdl tc nonhdl ratio glu a1c ft shbg boundfree tsh ft3 alp alb cr crp ferr hb wbc plt mcv rdw '
-  + 'tract lpa glomerulus skin-sun fat-cells apob plaque liver pancreas thyroid kidney crystals red-cells salt bladder neuron femur heart inflammation plate-heart plate-liver').split(' ').map(k => [k, 1]));
+  + 'tract lpa glomerulus skin-sun fat-cells apob plaque liver pancreas thyroid kidney crystals red-cells salt bladder neuron femur heart inflammation plate-heart plate-liver centrifuge').split(' ').map(k => [k, 1]));
 /* a drawing shown small plays its small copy (name.s.*, 240 px on its longer side: tools/loops-small.py); own: the page starts and
    stops it itself, not when it nears the screen */
 const loopTag = (name, small, own) => ART.loops && LOOPS[name] && !REDUCED() ? `<video class="loop" data-loop="${name}${small ? '.s' : ''}"${own ? ' data-own="1"' : ''} muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>` : '';
@@ -4050,7 +4056,7 @@ function terWood(tm) {
     const key = k + '@' + s; let el = pats.get(key);
     if (!el) { const [w, h] = size[k]; el = mk('pattern', { id: pre + key.replace('@', '-'), patternUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h },
         [mk('image', { href: href[k], x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none' })]); defsOf().appendChild(el); pats.set(key, el); }
-    const round = k[0] === 't' || k === 'lip', st = round ? (k === 'lip' ? null : k.slice(1)) : (k === 'base' ? null : k.slice(1)), rO = st ? g.FR[ORD.indexOf(st) + 2] : 1.035, z = st ? g.Z(st) : 0;
+    const round = k[0] === 't' || k === 'lip', st = round ? (k === 'lip' ? null : k.slice(1)) : (k === 'base' ? null : k.slice(1)), FG = g.FRg || g.FR, rO = st ? FG[ORD.indexOf(st) + 2] : 1.035 * FG[FG.length - 1], z = st ? g.Z(st) : 0;
     let tf;
     if (round) tf = `translate(${f2(g.cx + o[0])} ${f2(g.cy - z * g.k + o[1])}) scale(${f4(g.R * rO / 1)} ${f4(g.R * g.q * rO)}) rotate(${f2(g.rot - 180)}) translate(-1 -1)`;
     else { const [w, h] = size[k], hw = st ? g.STEP : g.BASE; tf = `translate(${f2(g.cx + o[0] - g.R * rO)} ${f2(g.cy - z * g.k + o[1])}) scale(${f4(2 * g.R * rO / w)} ${f4((hw * g.k + g.R * rO * g.q) / h)})`; }
@@ -4065,7 +4071,7 @@ function terWood(tm) {
     if (kind === 'lip' || kind === 'base') return use(kind, [0, 0, 0], g);
     if (kind === 'c') return `url(#${pre}cut)`;
     if (kind === 'cw') return '#A88F6C';
-    if (kind === 'shadow') return g.k < .2 ? '' : `<ellipse cx="${f2(g.cx + g.R * .035)}" cy="${f2(g.cy + g.BASE * g.k + g.R * g.q * .06)}" rx="${f2(g.R * 1.13)}" ry="${f2(g.R * g.q * 1.18)}" fill="url(#${pre}drop)" pointer-events="none"/>`;
+    if (kind === 'shadow') { const R = g.R * (g.FRg ? g.FRg[g.FRg.length - 1] : 1); return g.k < .2 || R < 1 ? '' : `<ellipse cx="${f2(g.cx + R * .035)}" cy="${f2(g.cy + g.BASE * g.k + R * g.q * .06)}" rx="${f2(R * 1.13)}" ry="${f2(R * g.q * 1.18)}" fill="url(#${pre}drop)" pointer-events="none"/>`; }
     return null; };
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near = true; start(); } }, { rootMargin: '200% 0px' }) : null;
   const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(start, 450); }) : null;
@@ -4289,16 +4295,16 @@ function printHTML() {
 }
 
 /* ---------- the centrifuge at the foot of the pane (core.js CENT_OF) ----------
-   A drawing with no words in two pictures (tools/centrifuge-export.py): the machine in isometric view, lid open, its recess
-   empty, and a rotor of eight tubes seen from directly above, laid in the recess as a square (CENT: its place and size in
-   percent of the machine's picture) turned in its own plane and flattened to the recess's ellipse (q), so it turns as a disc
-   turns seen at that angle: one turn clockwise in 6 s, CSS only. At rest, with reduced motion and in print it is the
-   engraving as drawn. */
-const CENT = { left: 16.964, top: 34.766, size: 66.071, q: 0.6400, ratio: 0.6562 };
+   An engraving with no words of a benchtop centrifuge in isometric view, lid open, a deep bowl and a cone-shaped rotor of
+   eight capped tubes leaning in it (tools/centrifuge-export.py). Its rotor turns in a loop like every drawing's (LOOPS,
+   loops()): the machine held still, only the rotor taken from the clip, so it turns in depth, its tubes coming round the
+   cone. Until the loop plays, with reduced motion, in print and without the files, it is the engraving as drawn. It took
+   the place of a rotor seen from above and flattened into the recess (Peter: "the top level of the centrifuge drawing ...
+   itself is flat and two dimensional ... it needs to be fixed"). */
+const CENT_RATIO = '382 / 600';
 function centHTML(m) {
   if (!CENT_OF[m.marker.id] || !ART.art) return '';
-  return `<div class="pane-cent" aria-hidden="true"><span class="cent" style="aspect-ratio:${CENT.ratio}"><img src="${esc(ART.art)}centrifuge-body.webp" alt="" decoding="async">`
-    + `<span class="cent-w" style="left:${CENT.left}%;top:${CENT.top}%;width:${CENT.size}%;--q:${CENT.q}"><img class="cent-r" src="${esc(ART.art)}centrifuge-rotor.webp" alt="" decoding="async"></span></span></div>`;
+  return `<div class="pane-cent" aria-hidden="true"><span class="art cent" style="aspect-ratio:${CENT_RATIO}"><img src="${esc(ART.art)}centrifuge.webp" alt="" decoding="async">${loopTag('centrifuge')}</span></div>`;
 }
 
 /* ---------- the detail pane (a side pane; a sheet on a phone) ---------- */
@@ -4419,7 +4425,7 @@ function start() {
   let current = 'overview', lastFocus = null, closing = 0, handled = false, paneSt = 'closed', pops = 0, covered = false;
   /* the first wheel, touch, key or press: from then on the page is the reader's to place */
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, () => { handled = true; }, { once: true, passive: true, capture: true }));
-  let ter = null, terU = 0, terRaf = 0, terGoal = -1, playT = 0, tip = null, touch = false, pinned = null, gloss = null, glossT = 0, drop = null, dropBtn = null, finder = null, finderFrom = null, steps = null, lastY = 0, mapHold = null, table = null, tableFrom = null, tableRO = null, drawSel = null, chgFor = -1, chgPending = null, chgKey = '';
+  let ter = null, terU = 0, terRaf = 0, terGoal = -1, playT = 0, tip = null, touch = false, pinned = null, gloss = null, glossT = 0, drop = null, dropBtn = null, finder = null, finderFrom = null, steps = null, lastY = 0, mapHold = null, table = null, tableFrom = null, tableRO = null, drawSel = null, chgFor = -1, chgPending = null, chgKey = '', chgGeo = null;
 
   /* Download as PDF: the report for paper is made when printing starts (also on Cmd-P); some embedded viewers refuse
      print(), and the page says so rather than seeming to do nothing (as the ALE page does) */
@@ -4713,6 +4719,8 @@ function start() {
      phone (no room beside the plate) in a row under it. A line traces the pin from where it stood at its reading before,
      marked by a ring, to where it stands. They come when the terrace lands on a draw (after its first tilt, and after each
      walk) and go when it walks; the lines follow the pins while a slice lifts. A label opens its result. */
+  const chgRO = 'ResizeObserver' in window ? Object.assign(new ResizeObserver(() => { chgGeo = null; }), { seen: new WeakSet() }) : null;
+  addEventListener('resize', () => { chgGeo = null; });
   function chgShow(i) {
     const box = $('.dr-chg', view), ov = $('.dr-ov', view); if (!box || !ov || !ter) return;
     if (ter.tilt < .999) { chgPending = i; return; }
@@ -4722,6 +4730,7 @@ function start() {
     /* the trace is dotted, the path the pin took; it is drawn in from where the pin stood through a mask */
     /* a label's line breaks round every pin's head it passes, so it is never read as pointing at another (cg-heads) */
     ov.innerHTML = `<mask id="cg-heads" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9000" height="9000"><rect x="-4000" y="-4000" width="9000" height="9000" fill="#fff"/>${TER_M.map(t => `<circle data-h="${t.id}" fill="#000" r="0"/>`).join('')}</mask>` + list.map((c, k) => `<g data-m="${c.id}" style="--k:${k}"><mask id="cgm-${c.id}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9000" height="9000"><line class="tm" pathLength="1"/></mask><line class="tc" mask="url(#cgm-${c.id})"/><circle class="was" r="3.2"/><polyline class="ld" pathLength="1" mask="url(#cg-heads)"/></g>`).join('');
+    chgGeo = null;   /* labels in a row under the plate (a phone) make the ring taller: read where it all sits again, once */
     chgLay();
   }
   function chgHide() { if (chgFor < 0 && chgPending == null) return; chgFor = -1; chgPending = null; const box = $('.dr-chg', view), ov = $('.dr-ov', view);
@@ -4729,29 +4738,39 @@ function start() {
     if (box && box.contains(document.activeElement)) { const sel = $('.dr-r .ds.sel', view); if (sel) sel.focus({ preventScroll: true }); }
     if (box) box.innerHTML = ''; if (ov) ov.innerHTML = ''; chgNames([]); }
   /* a system's name under a label steps aside while the label stands (the terrace draws its names afresh with a whole picture) */
-  function chgNames(rects, ox = 0, oy = 0) { $$('#drTer .tr-rest', view).forEach(t => { let off = false;
-    if (rects.length) { const b = t.getBBox(), x = b.x + ox, y = b.y + oy; off = rects.some(r => x < r.x + r.w + 6 && x + b.width > r.x - 6 && y < r.y + r.h + 4 && y + b.height > r.y - 4); }
+  function chgNames(rects, ox = 0, oy = 0, seen) { $$('#drTer .tr-rest', view).forEach(t => { let off = false;
+    if (rects.length) { const nk = seen && [t.textContent, t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor')].join('|');   /* not its opacity, which a lift changes each frame */ let b = nk && seen.get(nk); if (!b) { const q = t.getBBox(); b = { x: q.x, y: q.y, width: q.width, height: q.height }; if (nk) seen.set(nk, b); }
+      const x = b.x + ox, y = b.y + oy; off = rects.some(r => x < r.x + r.w + 6 && x + b.width > r.x - 6 && y < r.y + r.h + 4 && y + b.height > r.y - 4); }
     t.style.opacity = off ? '0' : ''; }); }
   function chgLay() {
     if (!ter) return;
     if (chgPending != null) { if (ter.tilt >= .999) chgShow(chgPending); return; }
     const box = $('.dr-chg', view), ov = $('.dr-ov', view), ring = $('.dr-ring', view), sv = $('#drTer svg', view); if (!box || !ov || !sv || chgFor < 0) return;
-    const rr = ring.getBoundingClientRect(), sr = sv.getBoundingClientRect(), ox = sr.left - rr.left, oy = sr.top - rr.top;
+    /* where the plate sits in its ring, read once a size: read at every frame, after the terrace's redraw, it laid the page out
+       in the middle of each frame of a lifting slice (Dec 17, later: most of that walk's work) */
+    const gk = sv.getAttribute('width') + 'x' + sv.getAttribute('height');
+    if (!chgGeo || chgGeo.ring !== ring || chgGeo.sv !== sv || chgGeo.gk !== gk) {
+      chgGeo = { ring, sv, gk, rr: ring.getBoundingClientRect(), sr: sv.getBoundingClientRect(), names: new Map() };
+      chgGeo.ox = chgGeo.sr.left - chgGeo.rr.left; chgGeo.oy = chgGeo.sr.top - chgGeo.rr.top; chgKey = '';
+      if (chgRO && !chgRO.seen.has(ring)) { chgRO.seen.add(ring); chgRO.observe(ring); } }
+    const { rr, sr, ox, oy } = chgGeo;
     const side = (rr.width - sr.width) / 2 >= 96 && sr.width >= 520;   /* room beside the plate for a label */
     box.classList.toggle('row', !side); ov.setAttribute('width', Math.round(rr.width)); ov.setAttribute('height', Math.round(rr.height));
     const cards = $$('.cg', box), at = (TER_CHG[chgFor] || []).map(c => ({ c, now: ter.pinAt(c.id, chgFor), was: ter.pinAt(c.id, c.wasAt >= 0 ? c.wasAt : chgFor - 1), el: cards.find(b => b.dataset.m === c.id) })).filter(a => a.now);
     /* the labels are placed when they come and when the terrace changes size; the lines follow the pins at every frame */
     const key = `${Math.round(rr.width)}:${Math.round(sr.width)}:${side}`;
-    if (key !== chgKey) { chgKey = key; if (side) placeChg(at, ox, oy, rr, sr); else cards.forEach(el => { el.style.left = el.style.top = ''; delete el.dataset.side; }); }
+    if (key !== chgKey) { chgKey = key; if (side) placeChg(at, ox, oy, rr, sr); else cards.forEach(el => { el.style.left = el.style.top = ''; delete el.dataset.side; });
+      cards.forEach(el => { el._r = side ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } : null; }); }
+    const box_ = el => el._r || (el._r = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
     const f = v => v.toFixed(1);
     at.forEach(({ c, now, was, el }) => { const g = ov.querySelector(`g[data-m="${c.id}"]`); if (!g) return; const [mk, tc, wc, ld] = g.children, w = was || now;
       [mk.firstElementChild, tc].forEach(l => { l.setAttribute('x1', f(w.x + ox)); l.setAttribute('y1', f(w.y + oy)); l.setAttribute('x2', f(now.x + ox)); l.setAttribute('y2', f(now.y + oy)); });
       wc.setAttribute('cx', f(w.x + ox)); wc.setAttribute('cy', f(w.y + oy));
       if (!side || !el || !el.dataset.side) { ld.setAttribute('points', ''); return; }
-      const L = el.dataset.side === 'L', d = L ? 1 : -1, ex = L ? el.offsetLeft + el.offsetWidth : el.offsetLeft, ey = el.offsetTop + el.offsetHeight / 2, hx = now.hx + ox, hy = now.hy + oy;
+      const b = box_(el), L = el.dataset.side === 'L', d = L ? 1 : -1, ex = L ? b.x + b.w : b.x, ey = b.y + b.h / 2, hx = now.hx + ox, hy = now.hy + oy;
       ld.setAttribute('points', `${f(ex)},${f(ey)} ${f(ex + d * 12)},${f(ey)} ${f(hx - d * (now.r + 3))},${f(hy)}`); });
     if (side) $$('#cg-heads circle', ov).forEach(h => { const q = ter.pinAt(h.dataset.h, chgFor); if (q) { h.setAttribute('cx', f(q.hx + ox)); h.setAttribute('cy', f(q.hy + oy)); h.setAttribute('r', f(q.r + 2.5)); } });
-    chgNames(side ? cards.filter(el => el.dataset.side).map(el => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight })) : [], ox, oy);
+    chgNames(side ? cards.filter(el => el.dataset.side).map(box_) : [], ox, oy, chgGeo.names);
   }
   /* each label on its pin's side at the edge of the band, stacked in the order their lines leave the stack (by the angle
      to each pin, so no two lines cross), as near level with its pin as it can stand without covering a pin's head */
@@ -4844,7 +4863,7 @@ function start() {
     if (tm && TER_M.length) {
       terU = TER_DRAWS.length - 1;
       const wood = terWood(tm);
-      ter = renderTerrace(tm, { faceFill: wood.fill, plateKey: wood.key, markers: TER_M, systems: TER_SYS, reducedMotion: REDUCED(), namesOut: true, trueLift: true, fastPins: true, words: Object.fromEntries(STATE_ORDER.map(k => [k, SHOWN_ST.includes(k) ? STATE_LABEL[k] : ''])), flat: { optimal: '#2C4E25', in_range: '#C9A227', borderline: '#C97B2D', out_of_range: '#B3402F' }, litWord: [],
+      ter = renderTerrace(tm, { grow: true, arcStep: 4, faceFill: wood.fill, plateKey: wood.key, markers: TER_M, systems: TER_SYS, reducedMotion: REDUCED(), namesOut: true, trueLift: true, fastPins: true, words: Object.fromEntries(STATE_ORDER.map(k => [k, SHOWN_ST.includes(k) ? STATE_LABEL[k] : ''])), flat: { optimal: '#2C4E25', in_range: '#C9A227', borderline: '#C97B2D', out_of_range: '#B3402F' }, litWord: [],
         lit: (st, m, u) => terPin(m, u) === 'yet' ? null : st === 'optimal' || st === 'in_range', pinClass: terPin, onOpen: id => openPane(id), onRender: () => chgLay(),
         ariaLabel: 'Your results against LifeLabs’ ranges, each a pin on the step of its state (in range the raised heart) and grouped by body system, as they stood after the chosen draw' });
       wood.attach(ter);
