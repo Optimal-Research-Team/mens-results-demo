@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zqBsQHpG4TXve2hPv10KZbAMtn8F04EMTHSDBSC5BzU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1rMA8jiJb7Z/eEd/uuBhdzyCjTTZlGBS00/bY6PR3a0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,6 +432,13 @@ span.rw-n { display: flex; flex-direction: column; gap: 2px; min-width: 0; } spa
 .bm-ln polyline { fill: none; stroke: #9DB596; stroke-width: 1; transition: stroke .2s; } .bm-ln polyline.on, .bm-ln polyline.at { stroke: var(--forest); }
 .bm-p { position: absolute; z-index: 1; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #fff; border: 1.5px solid var(--forest); transition: background .2s, box-shadow .2s; }
 .bm-p.on, .bm-p.at { background: var(--forest); } .bm-p.on { box-shadow: 0 0 0 4px rgba(44,78,37,.16); }
+/* the organ drawn in him under a name (Dec 17): a clearing in his engraving, white as the card, and the organ's own drawing in it */
+.bm-o { position: absolute; display: grid; place-items: center; border-radius: 50%; pointer-events: none; opacity: 0; scale: .9;
+  background: radial-gradient(closest-side, #fff 52%, rgba(255,255,255,.86) 66%, rgba(255,255,255,0)); transition: opacity .22s ease, scale .4s var(--ease); }
+.bm-o { transition: opacity .22s ease, scale .4s var(--ease), z-index 0s .22s; }
+.bm-o img { width: 64%; height: 64%; object-fit: contain; } .bm-o.at { opacity: 1; scale: 1; z-index: 2; transition-delay: 0s; }   /* over its pin and the end of its line, which it takes the place of */
+@media (prefers-reduced-motion: reduce) { .bm-o { scale: 1; transition: opacity .15s linear; } }
+@media print { .bm-o { display: none; } }
 .bm-l { position: absolute; z-index: 1; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; transform: translateY(-50%); }
 .bm-l.L { align-items: flex-end; } .bm-l .dots, .bm-r .dots { gap: 3px; flex-wrap: nowrap; } .bm-l .d, .bm-r .d { width: 7px; height: 7px; }
 .bm-l button, .bm-r button { font: 500 12.5px/1.2 var(--sans); color: var(--ink); white-space: nowrap; border-radius: 4px; transition: color .2s; }
@@ -1760,6 +1767,23 @@ const FIG = { ghost: 440 / 1377, man: 440 / 1379 };
    These placements are the page's own: they wait on the NP lead (mens/README.md). */
 const BODY = { thyroid: [.513, .1657, 'L', .150], heart: [.570, .2676, 'R', .252], liver: [.394, .3462, 'L', .318], metabolic: [.548, .3706, 'R', .340],
   blood: [.1157, .3844, 'L', .402], kidney: [.692, .3844, 'R', .425], urine: [.513, .4736, 'L', .492], hormones: [.513, .5235, 'R', .528] };
+/* The organ drawn in him while a system's name is under the pointer or the focus (Dec 17; Peter: "when you mouse over each
+   named label it ought to like highlight the organ"): that system's own result drawing (assets/art/), centred on its pin, its
+   longer side this share of his width. The pins' places wait on the NP lead (mens/README.md), and so do these. */
+const ORGAN = { thyroid: ['thyroid', .22], heart: ['heart', .3], liver: ['liver', .38], metabolic: ['pancreas', .32],
+  blood: ['red-cells', .24], kidney: ['kidney', .24], urine: ['bladder', .24], hormones: ['testis', .2] };
+/* His breath in the map of the body's loop (assets/loops/man.*, made by tools/man-breath.py from BREATH there: change the two
+   together). The loop is T seconds; each breath [start, in, out, depth], eased so the loop has no seam. breathField() is how far
+   the drawing moves at (u, v), shares of his width and height: the shoulders and head rise (A of his height), nothing from the
+   hips down, and the chest widens (B of his width for each unit off his middle). The page moves his pins, their lines and the
+   organ drawn in him by the same amount, frame by frame, so they stay on him. */
+const BREATH = { T: 10, breaths: [[0.3, 2.2, 2.8, 1.0], [5.5, 2.0, 2.6, 0.82]], A: 0.0055, B: 0.04 };
+const breathAt = t => { t = ((t % BREATH.T) + BREATH.T) % BREATH.T;
+  for (const [s, i, e, d] of BREATH.breaths) { if (t >= s && t < s + i) return d * (0.5 - 0.5 * Math.cos(Math.PI * (t - s) / i));
+    if (t >= s + i && t < s + i + e) return d * (0.5 + 0.5 * Math.cos(Math.PI * (t - s - i) / e)); }
+  return 0; };
+const smoothstep = (e0, e1, x) => { const k = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return k * k * (3 - 2 * k); };
+const breathField = (u, v, p) => [BREATH.B * p * (u - 0.5) * smoothstep(0.11, 0.21, v) * (1 - smoothstep(0.36, 0.50, v)), -BREATH.A * p * (1 - smoothstep(0.19, 0.52, v))];
 
 /* One drawing for every result (assets/art/<name>.webp, made by tools/art-export.py): shown beside "About this test" in a
    result's pane, and on the testosterone cards. Each shows only what that result's own approved text names (a particle, an
@@ -2062,7 +2086,7 @@ function flute(el, o) {
   kick = () => { if (vis && !held && !dead && !raf) raf = requestAnimationFrame(draw); };
   ['loadeddata', 'playing'].forEach(k => vid.addEventListener(k, kick));
   const io = new IntersectionObserver(es => { vis = es[0].isIntersecting;
-    if (vis && !held) { if (!reduced) vid.play().catch(() => {}); kick(); } else vid.pause(); }, { threshold: 0.01 }); io.observe(el);
+    if (vis && !held) { if (!reduced) vid.play().catch(() => {}); kick(); } else vid.pause(); }, { threshold: 0.01, rootMargin: `-${o.top || 0}px 0px 0px 0px` }); io.observe(el);   /* o.top: a bar laid over the page's top, under which the film counts as out of sight */
   const onCover = e => { held = !!e.detail; if (held) { cancelAnimationFrame(raf); raf = 0; vid.pause(); } else if (vis) { if (!reduced) vid.play().catch(() => {}); kick(); } };
   document.addEventListener('pagecover', onCover);
   onTeardown(() => { dead = true; vis = false; cancelAnimationFrame(raf); io.disconnect(); if (ro) ro.disconnect(); document.removeEventListener('pagecover', onCover); removeEventListener('scroll', onScroll); vid.pause(); vid.removeAttribute('src'); vid.load(); loseGL(gl); });
@@ -3386,16 +3410,20 @@ const landImg = (k, cls, sizes) => { if (!ART.land) return ''; const [n, ...ws] 
   return `<img class="${cls}" src="${f(ws[Math.min(1, ws.length - 1)])}" srcset="${ws.map(w => `${f(w)} ${w}w`).join(', ')}" sizes="${sizes}" alt="" loading="lazy" decoding="async">`; };
 const landBox = (k, cls, sizes) => ART.land ? `<div class="land ${cls}" aria-hidden="true">${landImg(k, '', sizes)}</div>` : '';
 /* a result's own drawing (core.js ART_OF), or one named outright: decorative, so it is hidden from a screen reader and has no words */
-/* Three drawings move (Dec 17; Peter, of the three loops tried beside their stills: "yes push looping videos pls"): the
-   testis (total testosterone), the spun tube (hematocrit) and the standing man of the map of the body (not the hero's
-   "On the body": its card is glass over the film, which a multiplied loop cannot reach, so it showed as a white box). Each is a short loop
-   made from its own engraving, its paper turned white so that, multiplied onto the page, only its ink shows. The still stays
-   under it and is what shows until the loop plays: with reduced motion, without the files (ART.loops empty, or a host that
-   does not serve them) and in print. A loop is fetched only when it comes into view and plays only while it is seen and
-   nothing covers it (loops(), in the page's own scope). */
-const LOOPS = { testis: 1, hct: 1, man: 1 };
+/* Every drawing moves (Dec 17; Peter, of the three loops tried beside their stills: "yes push looping videos pls", then of the
+   rest: "do all the other 38 looping drawings, please. They look good"): the 41 results' drawings and the standing man of the
+   map of the body; not the hero's "On the body" (its card is glass over the film, which a multiplied loop cannot reach, so it
+   showed as a white box) and not the small drawings at a card's corner (artTag). Each is a 3.7 s loop made from its own
+   engraving: a soft light passes over the ink and nothing in the drawing moves, so no loop shows a process. Its paper is
+   white so that, multiplied onto the page, only its ink shows. The still stays under it and is what shows until the loop
+   plays: with reduced motion, without the files (ART.loops empty, or a host that does not serve them) and in print. A loop
+   is fetched only when it comes into view and plays only while it is seen and nothing covers it (loops(), in the page's own
+   scope). */
+const LOOPS = Object.fromEntries(('testis hct man hdl tc nonhdl ratio glu a1c ft shbg boundfree tsh ft3 alp alb cr crp ferr hb wbc plt mcv rdw '
+  + 'tract lpa glomerulus skin-sun fat-cells apob plaque liver pancreas thyroid kidney crystals red-cells salt bladder neuron femur heart').split(' ').map(k => [k, 1]));
 const loopTag = name => ART.loops && LOOPS[name] && !REDUCED() ? `<video class="loop" data-loop="${name}" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>` : '';
-const artTag = (name, cls = '') => name && ART.art ? `<span class="art ${cls}" aria-hidden="true"><img src="${esc(ART.art + name)}.webp" alt="" loading="lazy" decoding="async">${loopTag(name)}</span>` : '';
+/* the small drawings at a card's corner stay still: too small for the motion to show, and a page of them would play at once */
+const artTag = (name, cls = '') => name && ART.art ? `<span class="art ${cls}" aria-hidden="true"><img src="${esc(ART.art + name)}.webp" alt="" loading="lazy" decoding="async">${cls === 'mc-art' ? '' : loopTag(name)}</span>` : '';
 const artOf = (m, cls = '') => artTag(m && ART_OF[m.marker.id], cls);
 const tile = (id, cls = '') => `<span class="tile ${cls}"><img src="${ART.plate[id] || ''}" alt=""></span>`;
 const CHEV = '<svg class="chev" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.8 5 6.8l3-3"/></svg>';
@@ -3837,7 +3865,7 @@ function bodyMap() {
   const name = s => `<button type="button" data-go="all" data-sys="${esc(s.id)}" aria-label="${esc(s.label)}: ${healthyLine(s)}. Go to its results">${esc(s.label)}</button>`;
   return `<aside class="draw rv"><nav class="bm" aria-label="Body systems, on the figure">
       <div class="bm-h"><p class="eb">Every result, on the body</p><span>${plural(ALL.length, 'result', 'results')}</span></div>
-      <div class="bm-stage" id="bodyMap"><div class="bm-fig" aria-hidden="true"><img src="${ART.figure.man}" alt="">${loopTag('man')}</div><svg class="bm-ln" aria-hidden="true"></svg>
+      <div class="bm-stage" id="bodyMap"><div class="bm-fig" aria-hidden="true"><img src="${ART.figure.man}" alt="">${loopTag('man')}</div>${ART.art ? here.filter(s => ORGAN[s.id]).map(s => `<span class="bm-o" data-sys="${esc(s.id)}" data-src="${esc(ART.art + ORGAN[s.id][0])}.webp" aria-hidden="true"></span>`).join('') : ''}<svg class="bm-ln" aria-hidden="true"></svg>
         ${here.map(s => `<div class="bm-l ${BODY[s.id][2]}" data-sys="${esc(s.id)}">${name(s)}${dots(s)}</div><i class="bm-p" data-sys="${esc(s.id)}" aria-hidden="true"></i>`).join('')}</div>
       ${whole.length ? `<div class="bm-w"><p class="eb">Whole body</p>${whole.map(s => `<div class="bm-r" data-sys="${esc(s.id)}">${name(s)}${dots(s)}</div>`).join('')}</div>` : ''}
     </nav><p class="draw-cap">A dot for each result, in the colour of its state, beside the part of the body it reads. Choose a name to go to its results.</p></aside>`;
@@ -3896,11 +3924,16 @@ const FIG3 = {
   'bound-and-free': { title: 'Testosterone in blood, with SHBG and albumin, in 3-D', key: [['testo', 'Testosterone'], ['shbg', 'SHBG'], ['alb', 'Albumin']] },
   'spun-tube': { title: 'A spun tube of blood, in 3-D', key: [['red', 'Red cells'], ['plasma', 'Plasma']] },
 };
+/* whether this browser can draw WebGL at all, asked once (a throwaway context, let go at once), and only as the 3-D section
+   nears the screen (wireFig): asked as a pane opened it cost the opening about 30 ms. With none the section goes before it is
+   seen, rather than wait for its frame to load and say so */
+let GLOK = null;
+const hasGL = () => { if (GLOK == null) { try { const g = document.createElement('canvas').getContext('webgl'); GLOK = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { GLOK = false; } } return GLOK; };
 function figHTML(m) {
-  const id = FIG_OF[m.marker.id], f = id && FIG3[id]; if (!f || !ART.figs) return '';
+  const id = FIG_OF[m.marker.id], f = id && FIG3[id]; if (!f || !ART.figs || GLOK === false) return '';
   return `<section class="pane-fig" data-fig="${id}" aria-label="${esc(f.title)}">
     <h3 class="eb">In three dimensions</h3>
-    <div class="pf-frame"><iframe src="${esc(ART.figs)}hormones.html?scene=${id}" title="${esc(f.title)}. Illustrative; drag to turn it." loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+    <div class="pf-frame"><iframe data-src="${esc(ART.figs)}hormones.html?scene=${id}" title="${esc(f.title)}. Illustrative; drag to turn it." loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
     <div class="pf-foot"><p class="pf-key" aria-hidden="true">${f.key.map(([c, w]) => `<span><i class="k-${c}"></i>${esc(w)}</span>`).join('')}</p><p class="fine">Illustrative. Drag to turn it.</p></div>
   </section>`;
 }
@@ -4103,6 +4136,15 @@ function start() {
   /* The names stand either side of the figure, each joined to its pin by a hairline, and the figure is as large as the
      room allows: beside the sheets, as tall as the screen has under the bar; above them (no room beside), as wide as the
      names leave. The card is then as tall as the figure. */
+  /* He breathes in his loop: his pins, their lines and the organ drawn in him move with the drawing (breathField, core.js), at
+     the time of the frame on screen; at rest when the loop is not playing (reduced motion, no files, print) */
+  let manT = null;
+  function breathe(t = manT) {
+    const st = $('#bodyMap', view), r = st && st._br; if (!r) return; const p = t == null ? 0 : breathAt(t);
+    r.items.forEach(i => { const [u, v] = breathField(i.u, i.v, p), x = u * r.fw, y = v * r.fh, tr = p ? `${x.toFixed(2)}px ${y.toFixed(2)}px` : '';
+      if (i.pin) i.pin.style.translate = tr; if (i.o) i.o.style.translate = tr;
+      if (i.line) i.line.setAttribute('points', `${(i.px + x).toFixed(1)},${(i.py + y).toFixed(1)} ${i.rest}`); });
+  }
   function layMap() {
     const st = $('#bodyMap', view); if (!st) return; const draw = st.closest('.draw'), card = st.closest('.bm'), cap = $('.draw-cap', draw), fig = $('.bm-fig', st), labs = $$('.bm-l', st);
     const W = st.clientWidth; if (!W) return;
@@ -4117,6 +4159,11 @@ function start() {
       pin.style.left = px.toFixed(1) + 'px'; pin.style.top = py.toFixed(1) + 'px'; l.style.top = y.toFixed(1) + 'px';
       l.style.left = L ? '' : (x0 + fw + 13).toFixed(1) + 'px'; l.style.right = L ? (W - (x0 - 13)).toFixed(1) + 'px' : '';
       return `<polyline data-sys="${k}"${l.classList.contains('on') ? ' class="on"' : ''} points="${px.toFixed(1)},${py.toFixed(1)} ${kx.toFixed(1)},${y.toFixed(1)} ${ex.toFixed(1)},${y.toFixed(1)}"/>`; }).join('');
+    /* the organ drawn in him for each name, centred on its pin; and where each pin, line and organ rests, for his breath */
+    const items = labs.map(l => { const k = l.dataset.sys, [cx, cy] = BODY[k], px = x0 + cx * fw, py = cy * fh, o = $(`.bm-o[data-sys="${k}"]`, st), line = $(`polyline[data-sys="${k}"]`, svg);
+      if (o) { const d = ORGAN[k][1] * fw * 1.5; o.style.cssText = `left:${(px - d / 2).toFixed(1)}px;top:${(py - d / 2).toFixed(1)}px;width:${d.toFixed(1)}px;height:${d.toFixed(1)}px`; }
+      return { u: cx, v: cy, px, py, pin: $(`.bm-p[data-sys="${k}"]`, st), o, line, rest: line ? line.getAttribute('points').split(' ').slice(1).join(' ') : '' }; });
+    st._br = { fw, fh, items }; breathe();
     st.classList.add('laid');
   }
   /* Which layout each section takes follows the room the section itself has, not the window's: inside the portal the
@@ -4382,8 +4429,12 @@ function start() {
     const g = $(`.dr-ov g[data-m="${b.dataset.m}"]`, view); if (g) g.classList.toggle('on', on); };
   ['pointerover', 'focusin'].forEach(k => view.addEventListener(k, e => chgAt(e, true))); ['pointerout', 'focusout'].forEach(k => view.addEventListener(k, e => chgAt(e, false)));
   view.addEventListener('focusin', e => drawAt(e, true)); view.addEventListener('focusout', e => drawAt(e, false));
-  /* a name lights its own pin and line while the pointer or the focus is on it */
-  const mapAt = (e, on) => { const l = e.target.closest && e.target.closest('.bm-l, .bm-r'); if (!l || (!on && e.relatedTarget && l.contains(e.relatedTarget))) return;
+  /* a name lights its own pin and line, and draws its organ in him, while the pointer or the focus is on it */
+  /* the organs' drawings are fetched once the pointer or the focus comes onto the map, so the first is there by the time a name is */
+  const warmOrgans = bm => { if (bm.dataset.warm) return; bm.dataset.warm = '1';
+    $$('.bm-o[data-src]', bm).forEach(o => { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = o.dataset.src; o.append(i); }); };
+  const mapAt = (e, on) => { const bm = on && e.target.closest && e.target.closest('.bm'); if (bm) warmOrgans(bm);
+    const l = e.target.closest && e.target.closest('.bm-l, .bm-r'); if (!l || (!on && e.relatedTarget && l.contains(e.relatedTarget))) return;
     $$(`.bm [data-sys="${l.dataset.sys}"]`, view).forEach(el => el.classList.toggle('at', on)); };
   view.addEventListener('pointerover', e => mapAt(e, true)); view.addEventListener('pointerout', e => mapAt(e, false));
   view.addEventListener('focusin', e => mapAt(e, true)); view.addEventListener('focusout', e => mapAt(e, false));
@@ -4403,12 +4454,16 @@ function start() {
     if (ART.figure.man && !root.style.getPropertyValue('--man')) root.style.setProperty('--man', `url(${ART.figure.man})`);
     /* the film's glass starts once the page has painted: the still under it shows first (setting up the glass and sending
        its first frame to the GPU used to hold the first paint back), and the glass fades in over it */
-    const f = $('.hero-film', view); if (f) requestAnimationFrame(() => setTimeout(() => { if (f.isConnected && !flute(f, { src: FILM.src, poster: FILM.poster, k: 0.62 })) f.remove(); }, 0));
+    const f = $('.hero-film', view); if (f) requestAnimationFrame(() => setTimeout(() => { if (f.isConnected && !flute(f, { src: FILM.src, poster: FILM.poster, k: 0.62, top: 84 })) f.remove(); }, 0));
     /* the tube turns on the Testosterone card; without WebGL its place is given back. It too starts after the first paint
        (drawing its label and its first turn took about 60ms of it) */
     const tb = $('.tb3', view); if (tb) requestAnimationFrame(() => setTimeout(() => { if (tb.isConnected && !tube(tb, { mark: ART.wordmark, title: 'Men’s Health Assessment', line: `Drawn at LifeLabs · ${drawnOn}` })) (tb.closest('.tg-tube') || tb).remove(); }, 0));   /* no WebGL: its room on the card goes too */
     /* the footer's tube, standing, its cap cut by the band's top edge; a fresh canvas each render (teardown lets the old one go) */
-    const ft = $('.ft-tube', root); if (ft) { ft.textContent = ''; ft.hidden = false; requestAnimationFrame(() => setTimeout(() => { if (ft.isConnected && !tube(ft, { mark: ART.wordmark, title: 'Men’s Health Assessment', line: `Drawn at LifeLabs · ${drawnOn}`, tilt: -90, yaw: 18, dy: 1.9 })) ft.hidden = true; }, 0)); }
+    /* the footer's tube is made only as the footer comes near (a screen and a half away): made at load it cost the first
+       paint its shader and its label (about 80 ms) for a tube most visits never reach */
+    const ft = $('.ft-tube', root); if (ft) { ft.textContent = ''; ft.hidden = false;
+      const mkFt = () => requestAnimationFrame(() => setTimeout(() => { if (ft.isConnected && !tube(ft, { mark: ART.wordmark, title: 'Men’s Health Assessment', line: `Drawn at LifeLabs · ${drawnOn}`, tilt: -90, yaw: 18, dy: 1.9 })) ft.hidden = true; }, 0));
+      if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); mkFt(); } }, { rootMargin: '150% 0px' }); io.observe(ft); onTeardown(() => io.disconnect()); } else mkFt(); }
     /* the band's film runs through the glass on wider screens; a phone keeps the still */
     /* cards arrive as they come into view; without an observer, or with reduced motion, they are simply there */
     const rv = $$('.rv', view);
@@ -4445,6 +4500,15 @@ function start() {
       dr.addEventListener('touchstart', () => { dr.dataset.swipe = '1'; }, { passive: true, once: true }); }
     /* the map of the body is laid out now, again when its fonts arrive, and whenever its room changes */
     const map = $('#bodyMap', view);
+    /* his breath follows the frame the loop is showing (each new frame where the browser says so, else each refresh) */
+    const mv = map && $('.bm-fig video.loop', map);
+    if (mv) { let on = false, cb = 0; const rvfc = !!mv.requestVideoFrameCallback;
+      const tick = (now, meta) => { if (!on) return; manT = meta ? meta.mediaTime : mv.currentTime; breathe(); cb = rvfc ? mv.requestVideoFrameCallback(tick) : requestAnimationFrame(() => tick()); };
+      const stop = () => { on = false; if (cb) { if (rvfc) mv.cancelVideoFrameCallback(cb); else cancelAnimationFrame(cb); cb = 0; } };
+      mv.addEventListener('playing', () => { if (!on) { on = true; tick(); } });
+      mv.addEventListener('pause', () => { stop(); manT = mv.currentTime; breathe(); });
+      mv.addEventListener('emptied', () => { stop(); manT = null; breathe(); });
+      onTeardown(stop); }
     lay(true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => lay(true));
     if (map && 'ResizeObserver' in window) { const ro = new ResizeObserver(() => lay()); ro.observe(map.closest('.draw')); onTeardown(() => ro.disconnect()); }
     frame();
@@ -4624,7 +4688,8 @@ function start() {
       v.addEventListener('error', () => { io.unobserve(v); near.delete(v); if (v.parentNode) v.parentNode.classList.remove('looping'); v.remove(); });
       io.observe(v); };
     const drop = v => { io.unobserve(v); near.delete(v); if (v.dataset.src) { v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) {} } };
-    const each = (n, f) => { if (n.nodeType !== 1) return; if (n.matches('video.loop')) f(n); else n.querySelectorAll('video.loop').forEach(f); };
+    /* the terrace redraws its SVG often: nothing under an SVG can be a video, so it is passed over at once */
+    const each = (n, f) => { if (n.nodeType !== 1 || n.namespaceURI === 'http://www.w3.org/2000/svg') return; if (n.matches('video.loop')) f(n); else n.querySelectorAll('video.loop').forEach(f); };
     new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => each(n, add)); m.removedNodes.forEach(n => each(n, v => { if (!v.isConnected) drop(v); })); }))
       .observe(app, { childList: true, subtree: true });
     app.querySelectorAll('video.loop').forEach(add);
@@ -4825,13 +4890,16 @@ function start() {
 }
 /* A figure frame that never speaks is taken away too: one the server will not let be framed (X-Frame-Options), a page that is
    not the figure, or one stopped before it could start. The figure says hello from its head before it fetches three.js, so a
-   slow network is not taken for silence. The wait starts when the frame has loaded or the section comes into view. */
+   slow network is not taken for silence. The wait starts when the frame has loaded or the section comes into view.
+   The frame's address is given only as the section comes near (a lazy frame alone loads as soon as the pane opens: the
+   browser counts the whole pane as near), so opening a result no longer starts three.js and its scene out of sight. */
 function wireFig(pane) {
   const sec = pane.querySelector('.pane-fig'), fr = sec && sec.querySelector('iframe'); if (!fr) return;
   let timer = 0, io = null;
-  const arm = () => { if (io) { io.disconnect(); io = null; } if (!timer) timer = setTimeout(() => { if (!sec.dataset.heard && sec.isConnected) sec.remove(); }, 6000); };
-  fr.addEventListener('load', arm);
-  if ('IntersectionObserver' in window) { io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) arm(); }); io.observe(sec); }
+  const go = () => { if (!fr.getAttribute('src') && fr.dataset.src) fr.setAttribute('src', fr.dataset.src); };
+  const arm = () => { if (io) { io.disconnect(); io = null; } if (!hasGL()) { sec.remove(); return; } go(); if (!timer) timer = setTimeout(() => { if (!sec.dataset.heard && sec.isConnected) sec.remove(); }, 6000); };
+  fr.addEventListener('load', () => { if (fr.getAttribute('src')) arm(); });
+  if ('IntersectionObserver' in window) { io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) arm(); }, { rootMargin: '240px 0px' }); io.observe(sec); } else arm();
   /* stepped away from or closed before its figure came into view: its watcher goes with it */
   return () => { clearTimeout(timer); if (io) { io.disconnect(); io = null; } };
 }
