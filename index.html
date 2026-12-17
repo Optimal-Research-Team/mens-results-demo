@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-S8dfaVBmXR3PmFY4HQHM9ifYU79wSs81jp9ffISLMes='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ovuukt6bryvElX/AULR+wDLkoAhtGoqFJIHhVEmMzvQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1574,15 +1574,20 @@ ALL.forEach(m => {
     if (!m.note) m.note = m.latest && (m.latest.value != null || m.latest.valueText) ? (m.nonePrinted || !m.refText ? 'No range printed.' : 'No set range.') : 'Not reported.';
     return;
   }
+  /* every reading: the points, and the latest and previous, which a server's view sends as objects of their own (in the
+     standalone sample they are points of the list; the set keeps each once) */
+  const pts = [...new Set([...m.points, m.latest, m.previous].filter(Boolean))];
   if (word) {
-    const st = m.bands.steps.map(s => s === word ? 'optimal' : 'out_of_range');
-    m.bands = toBands({ steps: m.bands.steps, stepStates: st }); m.bands.source = 'LifeLabs (printed)';
-    m.points.forEach(p => { if (p.value != null) { p.state = st[p.value] || 'out_of_range'; p.lab = p.state === 'optimal' ? 'in' : 'high'; } });
+    const steps = m.bands.steps, st = steps.map(s => s === word ? 'optimal' : 'out_of_range');
+    m.bands = toBands({ steps, stepStates: st }); m.bands.source = 'LifeLabs (printed)';
+    /* a dipstick reading is its step: by number in the sample, by its printed word from a report */
+    pts.forEach(p => { const said = p.value != null ? steps[p.value] : p.valueText; if (said == null) { p.state = null; return; }
+      p.state = String(said).trim() === word ? 'optimal' : 'out_of_range'; p.lab = p.state === 'optimal' ? 'in' : 'high'; });
     m.printed = { text: word, unit: '', lo: null, hi: null, loT: '', hiT: '' };
   } else {
     m.bands = printedBands(m, r, isT ? T_CUTS : null); m.printed = r; if (isT) m.tCuts = T_CUTS;
-    m.points.forEach(p => {
-      if (p.value == null) return;
+    pts.forEach(p => {
+      if (p.value == null) { p.state = null; return; }
       p.lab = labRead(p.value, r, p.comparator);
       const t = isT ? (p.value < T_CUTS[0] ? 'out_of_range' : p.value < T_CUTS[1] ? 'borderline' : p.value < T_CUTS[2] ? 'in_range' : null) : null;
       if (t) { p.state = t; p.lab = 'low'; } else p.state = p.lab === 'in' ? 'optimal' : 'out_of_range';
