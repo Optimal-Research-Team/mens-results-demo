@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ovuukt6bryvElX/AULR+wDLkoAhtGoqFJIHhVEmMzvQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zqBsQHpG4TXve2hPv10KZbAMtn8F04EMTHSDBSC5BzU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -427,7 +427,7 @@ span.rw-n { display: flex; flex-direction: column; gap: 2px; min-width: 0; } spa
 .bm { display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 10px 14px; }
 .bm-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0 10px 10px; } .bm-h span { font: 400 12.5px var(--sans); color: var(--dim); }
 .bm-stage { position: relative; height: 520px; } .bm-stage:not(.laid) > * { visibility: hidden; }
-.bm-fig { position: absolute; top: 0; } .bm-fig img { display: block; width: 100%; height: 100%; opacity: .92; }
+.bm-fig { position: absolute; top: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .bm-fig > * { grid-area: 1 / 1; } .bm-fig img { display: block; width: 100%; height: 100%; opacity: .92; } .bm-fig .loop { object-fit: fill; } .bm-fig.looping > .loop { opacity: .92; }
 .bm-ln { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .bm-ln polyline { fill: none; stroke: #9DB596; stroke-width: 1; transition: stroke .2s; } .bm-ln polyline.on, .bm-ln polyline.at { stroke: var(--forest); }
 .bm-p { position: absolute; z-index: 1; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #fff; border: 1.5px solid var(--forest); transition: background .2s, box-shadow .2s; }
@@ -631,8 +631,9 @@ a.dm:hover, button.dm:hover { background: var(--wash); } .dm.on { background: #E
 /* a phone names a lifted system in a band under the plate (the terrace adds .tr-band) */
 .dr-ter.tr-band { margin-bottom: 30px; }
 .drawsec .tr-lab text { stroke: none; } .drawsec .tr-lab text:first-child { fill: var(--ink); } .drawsec .tr-lab text + text { fill: var(--mut); }
-/* a result the chosen draw did not hold stands back; one with no reading yet is not there */
-.drawsec .tr-pin.held { opacity: .4; } .drawsec .tr-pin.held.hot, .drawsec .tr-pin.held.act { opacity: 1; } .drawsec .tr-pin.dim { opacity: .12; } .drawsec .tr-pin.yet { opacity: 0; pointer-events: none; }
+/* every pin is where its result stood after the chosen draw, measured at that draw or before it, and is drawn the same
+   (Dec 17; Peter, of the pins a draw did not hold standing back: "that is confusing to me"); one with no reading yet is not there */
+.drawsec .tr-pin.dim { opacity: .12; } .drawsec .tr-pin.yet { opacity: 0; pointer-events: none; }
 /* what changed state at the draw the terrace stands at (Dec 16): a label for each beside the plate, a fine line to its pin,
    and the pin's trace from where it stood at its reading before (a ring) to where it stands. The page's white cards, flat:
    the word says better or worse in its colour, nothing else is coloured. On a phone the labels stand in a row under the
@@ -846,7 +847,11 @@ a.dm:hover, button.dm:hover { background: var(--wash); } .dm.on { background: #E
    and "add illustrations for each and every biomarker ... within the pane itself e.g. vitamin D". Each result has one
    engraving (core.js ART_OF, assets/art/): at the head of a testosterone card as a specimen plate, small on the cards of the
    red cells and the performance panel, and beside "About this test" in every result's pane. A picture only: no caption. */
-.art { display: block; } .art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.art { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .art > * { grid-area: 1 / 1; } .art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* a drawing that moves: the loop's paper is white, so multiplied onto the card only its ink shows; it takes the still's place once it plays */
+.loop { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; opacity: 0; pointer-events: none; transition: opacity .45s var(--ease); }
+.looping > .loop { opacity: 1; } .art > img, .bm-fig > img { transition: opacity .45s var(--ease); } .looping > img { opacity: 0; }
+@media print { .loop { display: none; } .looping > img { opacity: 1; } }
 .spec-art { margin: -22px -24px 0; height: 132px; padding: 14px 24px; background: var(--wash); border-bottom: 1px solid var(--line); border-radius: 7px 7px 0 0; }
 .mc { position: relative; } .mc-art { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; } .mc .mc-n { font-size: 13px; color: var(--mut); } .mc-art ~ .mc-n { padding-right: 46px; }
 .pane-ab { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 18px; align-items: start; } .pane-ab > .pane-about:only-child { grid-column: 1 / -1; }
@@ -3355,7 +3360,7 @@ function renderTerrace(el, opts) {
 /* The second section stays "Testosterone" (Peter's pick, Dec 6, 2026, of three layouts he was shown: mens/README.md): its
    three specimens as they were, and the other hormone results the order lists after them as small cards. */
 const VIEWS = [['overview', 'Overview'], ['testosterone', 'Testosterone'], ['all', 'All biomarkers']];
-const ART = { plate: {}, cream: {}, figure: {}, wordmark: '', shore: '', art: 'assets/art/', figs: 'assets/figures/', land: 'assets/land/' };   /* filled in by build.py; art is the folder of the results' drawings and figs the folder of the 3-D figure page, both served beside the page */
+const ART = { plate: {}, cream: {}, figure: {}, wordmark: '', shore: '', art: 'assets/art/', figs: 'assets/figures/', land: 'assets/land/', loops: 'assets/loops/' };   /* filled in by build.py; art is the folder of the results' drawings, figs the folder of the 3-D figure page and loops the folder of the drawings that move, all served beside the page */
 /* "Ask your NP" and "Book a visit" belong to the portal (its care-team thread and booking flow) and their
    wording waits on the clinic. Off here; the portal turns them on and listens for [data-act]. */
 const PORTAL_ACTIONS = false;
@@ -3381,7 +3386,16 @@ const landImg = (k, cls, sizes) => { if (!ART.land) return ''; const [n, ...ws] 
   return `<img class="${cls}" src="${f(ws[Math.min(1, ws.length - 1)])}" srcset="${ws.map(w => `${f(w)} ${w}w`).join(', ')}" sizes="${sizes}" alt="" loading="lazy" decoding="async">`; };
 const landBox = (k, cls, sizes) => ART.land ? `<div class="land ${cls}" aria-hidden="true">${landImg(k, '', sizes)}</div>` : '';
 /* a result's own drawing (core.js ART_OF), or one named outright: decorative, so it is hidden from a screen reader and has no words */
-const artTag = (name, cls = '') => name && ART.art ? `<span class="art ${cls}" aria-hidden="true"><img src="${esc(ART.art + name)}.webp" alt="" loading="lazy" decoding="async"></span>` : '';
+/* Three drawings move (Dec 17; Peter, of the three loops tried beside their stills: "yes push looping videos pls"): the
+   testis (total testosterone), the spun tube (hematocrit) and the standing man of the map of the body (not the hero's
+   "On the body": its card is glass over the film, which a multiplied loop cannot reach, so it showed as a white box). Each is a short loop
+   made from its own engraving, its paper turned white so that, multiplied onto the page, only its ink shows. The still stays
+   under it and is what shows until the loop plays: with reduced motion, without the files (ART.loops empty, or a host that
+   does not serve them) and in print. A loop is fetched only when it comes into view and plays only while it is seen and
+   nothing covers it (loops(), in the page's own scope). */
+const LOOPS = { testis: 1, hct: 1, man: 1 };
+const loopTag = name => ART.loops && LOOPS[name] && !REDUCED() ? `<video class="loop" data-loop="${name}" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>` : '';
+const artTag = (name, cls = '') => name && ART.art ? `<span class="art ${cls}" aria-hidden="true"><img src="${esc(ART.art + name)}.webp" alt="" loading="lazy" decoding="async">${loopTag(name)}</span>` : '';
 const artOf = (m, cls = '') => artTag(m && ART_OF[m.marker.id], cls);
 const tile = (id, cls = '') => `<span class="tile ${cls}"><img src="${ART.plate[id] || ''}" alt=""></span>`;
 const CHEV = '<svg class="chev" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.8 5 6.8l3-3"/></svg>';
@@ -3631,7 +3645,7 @@ function secTestosterone() {
    range a pin on the step of its state, the body systems round it, and a pin placed within its step by how near it is to
    the next better one (bullseyeCloseness, as on the ALE page). A frame is a draw: at each, a result stands where its last
    reading up to that draw put it, so choosing a draw walks the pins there and the heart counts what the page counted after
-   it. A result that draw did not hold stands back; one with no reading yet is not shown. The results read against
+   it. A result that draw did not hold stands at its reading before, drawn like the rest (Dec 17: faint, it confused); one with no reading yet is not shown. The results read against
    LifeLabs' range or with no range are not on it and never counted with it: a line under it says so. Beside it (under it
    where there is no room beside) each draw is a slide: its day, which kind of draw it was, a dot for each result, and how
    many results were in a healthy range after it. No film here: the fluted glass is the hero's. */
@@ -3823,7 +3837,7 @@ function bodyMap() {
   const name = s => `<button type="button" data-go="all" data-sys="${esc(s.id)}" aria-label="${esc(s.label)}: ${healthyLine(s)}. Go to its results">${esc(s.label)}</button>`;
   return `<aside class="draw rv"><nav class="bm" aria-label="Body systems, on the figure">
       <div class="bm-h"><p class="eb">Every result, on the body</p><span>${plural(ALL.length, 'result', 'results')}</span></div>
-      <div class="bm-stage" id="bodyMap"><div class="bm-fig" aria-hidden="true"><img src="${ART.figure.man}" alt=""></div><svg class="bm-ln" aria-hidden="true"></svg>
+      <div class="bm-stage" id="bodyMap"><div class="bm-fig" aria-hidden="true"><img src="${ART.figure.man}" alt="">${loopTag('man')}</div><svg class="bm-ln" aria-hidden="true"></svg>
         ${here.map(s => `<div class="bm-l ${BODY[s.id][2]}" data-sys="${esc(s.id)}">${name(s)}${dots(s)}</div><i class="bm-p" data-sys="${esc(s.id)}" aria-hidden="true"></i>`).join('')}</div>
       ${whole.length ? `<div class="bm-w"><p class="eb">Whole body</p>${whole.map(s => `<div class="bm-r" data-sys="${esc(s.id)}">${name(s)}${dots(s)}</div>`).join('')}</div>` : ''}
     </nav><p class="draw-cap">A dot for each result, in the colour of its state, beside the part of the body it reads. Choose a name to go to its results.</p></aside>`;
@@ -4593,6 +4607,30 @@ function start() {
   function cover() { const c = !!(table || finder || (paneSt === 'open' && NARROW())); if (c === covered) return; covered = c; if (c) stopPlay();
     document.dispatchEvent(new CustomEvent('pagecover', { detail: c })); }
   addEventListener('resize', cover);
+  /* The drawings that move (see LOOPS): each loop is watched from the moment it is drawn into the page. It is given its file
+     when it first comes near the screen, plays while it is on it, and stands still when it leaves it, when the tab is
+     hidden, and under a cover (unless it is in what covers the page: a result's sheet on a phone). Its still is put away
+     only once it plays; a file that cannot be had takes the loop away and leaves the still. A loop taken out of the page
+     lets its file go. */
+  (function loops() {
+    if (!ART.loops || !('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
+    const near = new Set(), kind = document.createElement('video').canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
+    const run = v => { const inSheet = !!v.closest('#pane'), go = near.has(v) && v.isConnected && !document.hidden && (!covered || inSheet);
+      if (go) { if (!v.dataset.src) { v.dataset.src = kind; v.src = `${ART.loops}${v.dataset.loop}.${kind}`; }
+        const p = v.play(); if (p && p.catch) p.catch(() => {}); } else if (!v.paused) v.pause(); };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) near.add(e.target); else near.delete(e.target); run(e.target); }), { rootMargin: '80px 0px' });
+    const add = v => { if (v.dataset.w) return; v.dataset.w = '1';
+      v.addEventListener('playing', () => v.parentNode && v.parentNode.classList.add('looping'));
+      v.addEventListener('error', () => { io.unobserve(v); near.delete(v); if (v.parentNode) v.parentNode.classList.remove('looping'); v.remove(); });
+      io.observe(v); };
+    const drop = v => { io.unobserve(v); near.delete(v); if (v.dataset.src) { v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) {} } };
+    const each = (n, f) => { if (n.nodeType !== 1) return; if (n.matches('video.loop')) f(n); else n.querySelectorAll('video.loop').forEach(f); };
+    new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => each(n, add)); m.removedNodes.forEach(n => each(n, v => { if (!v.isConnected) drop(v); })); }))
+      .observe(app, { childList: true, subtree: true });
+    app.querySelectorAll('video.loop').forEach(add);
+    const all = () => near.forEach(run);
+    document.addEventListener('pagecover', all); document.addEventListener('visibilitychange', all);
+  })();
   function closeTable(refocus, quiet) {
     if (!table) return; if (tableRO) { tableRO.disconnect(); tableRO = null; } table.remove(); table = null; root.classList.remove('led-open'); cover();
     if (refocus && tableFrom && tableFrom.focus && document.contains(tableFrom)) tableFrom.focus({ preventScroll: true });
