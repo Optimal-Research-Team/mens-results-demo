@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hfkq1jB5JywrdXRRgeiqM8HvNO6z7SmY5/Pgba5iUxI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Men’s Health Assessment (sample)</title><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bkTE5P7cNarscd9IAx8BYi7cit6Netb4pGhNQh4wb7w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"></head><body><title>Men’s Health Assessment</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3141,7 +3141,8 @@ function renderTerrace(el, opts) {
     return g;
   };
 
-  function drawSector(C, x, o, out, back, front, cuts) {
+  function drawSector(C, x, o, out, back, front, cuts) { return asPlain(o, () => drawSector0(C, x, o, out, back, front, cuts)); }
+  function drawSector0(C, x, o, out, back, front, cuts) {
     const proud = o[2] > .001, seamC = proud ? PAL.edge : PAL.seam;
     for (let k = 3; k >= 0; k--) {
       const st = ORDER[k], rIn = st === 'optimal' ? FR[1] : FR[k + 1], rOut = FR[k + 2];
@@ -3233,8 +3234,15 @@ function renderTerrace(el, opts) {
   }
 
   /* the plate's faces as the page fills them (opts.faceFill), else the paper colours */
-  const FF = (kind, st, o, C) => opts.faceFill ? opts.faceFill(kind, st, o || [0, 0, 0], C ? { cx, cy: C.cy, R: C.R, q: C.q, k: C.k, rot: C.rot, STEP, BASE, FR: FRfull || FR, FRg: FR, Z, Ri, Qf: Q, wide } : null) : null;
+  let plain = false;
+  const FF = (kind, st, o, C) => opts.faceFill && !plain ? opts.faceFill(kind, st, o || [0, 0, 0], C ? { cx, cy: C.cy, R: C.R, q: C.q, k: C.k, rot: C.rot, STEP, BASE, FR: FRfull || FR, FRg: FR, Z, Ri, Qf: Q, wide } : null) : null;
   const PAL0 = Object.assign({}, PAL);
+  /* a slice standing proud is drawn in the paper's colours, with no picture (opts.plainLift) */
+  const asPlain = (o, f) => {
+    if (!opts.plainLift || !opts.faceFill || !(o && o[2] > .001)) return f();
+    const keep = Object.assign({}, PAL); plain = true; Object.assign(PAL, PAL0);
+    try { return f(); } finally { plain = false; Object.assign(PAL, keep); }
+  };
   /* the rounds as they grow (opts.grow): each boundary eases out after the one inside it, none past the next */
   let growing = false, growPin = 1, FRfull = null;
   const growFR = (F0, g) => { let prev = 0; return F0.map((r, k) => { if (!k) return 0; const e = 1 - Math.pow(1 - clamp((g - (k - 1) * .11) / .5, 0, 1), 3); prev = Math.max(prev, r * e); return prev; }); };
@@ -3396,7 +3404,8 @@ function renderTerrace(el, opts) {
   }
   /* a lifted slice's inner side, where it stood against the core: it faces us wherever the slice is in the back half,
      cut like its other sides, with a layer line at each step's height (opts.trueLift) */
-  function innerCut(C, x) {
+  function innerCut(C, x) { return asPlain(x.o, () => innerCut0(C, x)); }
+  function innerCut0(C, x) {
     const fa = steps(x.b0, x.b1, 1.2).filter(a => Math.cos(rad(a + C.rot)) > .02);
     if (fa.length < 2) return '';
     const top = fa.map(a => Po(C, FR[1], a, Z('optimal'), x.o)), bot = fa.map(a => Po(C, FR[1], a, 0, x.o));
@@ -4863,7 +4872,7 @@ function start() {
     if (tm && TER_M.length) {
       terU = TER_DRAWS.length - 1;
       const wood = terWood(tm);
-      ter = renderTerrace(tm, { grow: true, arcStep: 4, faceFill: wood.fill, plateKey: wood.key, markers: TER_M, systems: TER_SYS, reducedMotion: REDUCED(), namesOut: true, trueLift: true, fastPins: true, words: Object.fromEntries(STATE_ORDER.map(k => [k, SHOWN_ST.includes(k) ? STATE_LABEL[k] : ''])), flat: { optimal: '#2C4E25', in_range: '#C9A227', borderline: '#C97B2D', out_of_range: '#B3402F' }, litWord: [],
+      ter = renderTerrace(tm, { grow: true, arcStep: 4, plainLift: true, faceFill: wood.fill, plateKey: wood.key, markers: TER_M, systems: TER_SYS, reducedMotion: REDUCED(), namesOut: true, trueLift: true, fastPins: true, words: Object.fromEntries(STATE_ORDER.map(k => [k, SHOWN_ST.includes(k) ? STATE_LABEL[k] : ''])), flat: { optimal: '#2C4E25', in_range: '#C9A227', borderline: '#C97B2D', out_of_range: '#B3402F' }, litWord: [],
         lit: (st, m, u) => terPin(m, u) === 'yet' ? null : st === 'optimal' || st === 'in_range', pinClass: terPin, onOpen: id => openPane(id), onRender: () => chgLay(),
         ariaLabel: 'Your results against LifeLabs’ ranges, each a pin on the step of its state (in range the raised heart) and grouped by body system, as they stood after the chosen draw' });
       wood.attach(ter);
